@@ -1,0 +1,544 @@
+:root {
+  --accent: #ffb703; /* bright accent (changeable) */
+  --elements-bg: rgba(180, 180, 250, 0.9);
+  --elements-text-color: #202020F0;
+  --title-text-color: #101010F0;
+  --header-text-color: #202020F0;
+  --title-font-size: 24pt;
+  --header-font-size: 24pt;
+  --elements-radius: 0.2rem;
+  --default-font-size: 12pt;
+  --increased-font-size: 18pt;
+  --slide-info-font-size: 22pt;
+  --author-font-size: 16pt;
+  --font-default: 'Plus Jakarta Sans', 'Inter', system-ui;
+
+  /* font-family: 'Quicksand', 'Nunito', 'Segoe UI', system-ui; */
+  /*--presentation-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;*/
+  /*--presentation-font: 'Quicksand', 'Nunito', 'Segoe UI', system-ui;*/
+  /* --presentation-font: 'Plus Jakarta Sans', 'Inter', system-ui; */
+  /*--presentation-font: 'Source Serif 4', Georgia, 'Times New Roman', serif;*/
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-default);
+}
+
+.reveal {
+  font-family: var(--font-default);
+  font-size: var(--default-font-size);
+  color: #202020F8;
+}
+
+.reveal ol {
+  margin-top: 0.01rem;
+  margin-bottom: 0.5rem;
+  display: inline-block;
+  text-align: left;
+  padding-left: 0.5em;
+  line-height: 1.5;
+}
+
+.reveal .left_sep {
+  border-left: 1px solid #698890ae;
+}
+
+.reveal ul {
+  margin-top: 0.01rem;
+  margin-bottom: 0.1rem;
+  display: inline-block;
+  text-align: left;
+  padding-left: 0.5em;
+  line-height: 1.5;
+}
+
+.reveal .arrow-list li::marker {
+  content: "⟹";
+  color: #202020F0;
+  font-weight: bold;
+}
+
+.reveal .arrow-list li {
+  position: relative;
+  padding-left: 0.5rem;   /* space for the arrow */
+}
+
+.slide-header {
+  display: flex;
+  gap: 5pt;
+  align-items: center;
+  position: fixed;
+  left: 0.6rem;
+  top: 0.6rem;
+  background: var(--elements-bg);
+  color: var(--elements-text-color);
+  padding: 4pt 8pt;
+  border-radius: var(--elements-radius);
+  font-weight: 600;
+  z-index: 100;
+  box-shadow: 1pt 1pt 5pt rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4pt);
+  height: 38pt;
+  overflow: hidden;
+  font-size: var(--header-font-size);
+  font-family: var(--font-default);
+}
+
+.slide-foot {
+  gap: 5pt;
+  align-items: center;
+  position: fixed;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  background: var(--elements-bg);
+  color: var(--elements-text-color);
+  padding: 4pt 8pt;
+  border-radius: var(--elements-radius);
+  font-weight: 500;
+  z-index: 101;
+  box-shadow: 1pt 1pt 5pt rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4pt);
+  height: calc(2.2 * var(--increased-font-size));
+  overflow: hidden;
+  font-size: var(--increased-font-size);
+  font-family: var(--font-default);
+}
+
+.slide-foot .title {
+  font-weight: 500;
+}
+
+.slide-foot .author {
+  font-weight: 500;
+  line-height: 1.2;
+  margin-bottom: 10pt;
+}
+
+.reveal .slides .author {
+  font-size: var(--author-font-size);
+  font-weight: 500;
+}
+
+.reveal .slides .email {
+  font-size: var(--author-font-size);
+  font-weight: 600;
+  color: #404080
+}
+
+.reveal .regular {
+  text-align: left;
+  padding-left: 1rem;
+  padding-right: 0.5rem;
+  padding-top: 0.1rem;
+  padding-bottom: 0.5rem;
+  margin: 0.2rem 0rem;
+  line-height: 1.5;
+}
+
+.reveal .regular .title {
+  font-weight: 550;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: var(--increased-font-size);
+  line-height: 1.2;
+  color: rgba(30, 30, 30, 0.95);
+}
+
+.page-number {
+  position: fixed;
+  right: 8rem;
+  bottom: 0.6rem;
+  background: var(--elements-bg);
+  color: var(--elements-text-color);
+  border-radius: var(--elements-radius);
+  padding: 6pt 10pt;
+  font-weight: 500;
+  z-index: 102;
+  box-shadow: 1pt 1pt 3pt rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5pt);
+  font-size: var(--increased-font-size);
+  font-family: var(--font-default);
+}
+
+.organization-title {
+  line-height: 1.2;
+  margin-bottom: 0.2rem;
+  text-shadow: 1pt 1pt 2pt #C0C0C0;
+  text-align: left;
+  color: #0ca5c4;
+  font-weight: 600;
+  font-size: var(--increased-font-size);
+}
+
+.organization-subtitle {
+  line-height: 1.2;
+  margin-bottom: 0.2rem;
+  text-shadow: 1pt 1pt 2pt #C0C0C0;
+  text-align: left;
+  color: #0ca5c4;
+  font-weight: 400;
+}
+
+.reveal ol li {
+  margin-bottom: 0.5rem;
+}
+
+.reveal section h1 {
+  font-weight: 600;
+  color: var(--title-text-color);
+  line-height: 1.4;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-default);
+  font-size: var(--title-font-size);
+}
+
+.reveal section h2 {
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
+}
+
+.reveal section p {
+  line-height: 1;
+  margin-top: 0.1rem;
+  margin-bottom: 0.5rem;
+}
+
+.reveal .rect {
+  color: #111;
+  padding: 0.4rem 0.6rem;
+  margin: 0.6rem 0;
+  font-size: 1rem;
+  line-height: 1.2;
+  background: rgba(180, 180, 180, 0.15); /* light transparent background */
+  border: 2px solid rgba(180, 180, 250, 0.80);
+  border-radius: 8px;
+  text-align: left;
+  min-width: 60px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.reveal .box {
+  border-left: 4px solid rgba(180, 180, 180, 0.95);   /* accent color on left */
+  background: rgba(180, 180, 180, 0.15); /* light transparent background */
+  padding: 0.4rem 0.5rem;
+  margin-top: 0.1rem;
+  margin-left: 3px;
+  margin-right: 2pt;
+  margin-bottom: 0.5rem;
+  border-radius: 0.2rem;
+  line-height: 1.4;
+  text-align: left;
+  font-size: 12pt;
+  box-shadow: 1pt 1pt 3pt rgba(0, 0, 0, 0.6);
+}
+
+.reveal .example {
+  border-left: 4pt solid rgba(50, 120, 180, 0.95);
+  background: linear-gradient(135deg, #e8e9f5 0%, #dfdfffff 100%);
+}
+
+.reveal .comment {
+  border-left: 4pt solid rgba(180, 180, 180, 0.95);   /* accent color on left */
+  background: rgba(180, 180, 180, 0.15); /* light transparent background */
+  font-size: 10pt;
+  line-height: 1;
+  padding: 0.4rem 0.5rem;
+}
+
+.reveal .issue {
+  border-left: 4pt solid rgba(250, 120, 80, 0.95);
+  background: linear-gradient(135deg, #f5e8e9 0%, #ffdfe5 100%);
+}
+
+.reveal .note {
+  border-left: 4pt solid rgba(94, 124, 158, 0.95);
+  background: linear-gradient(135deg, #efeff5 0%, #e9e8f0 100%);
+}
+
+.reveal .problem {
+  border-left: 4pt solid #8787fa;
+  background: linear-gradient(135deg, #ddddff 0%, #dbd6f9 100%);
+}
+
+.reveal .remark {
+  border-left: 4pt solid rgba(80, 160, 120, 0.95);   /* accent color on left */
+  background: linear-gradient(135deg, #e8f5e9 0%, rgba(207, 255, 229, 0.639) 100%);
+}
+
+.reveal .alert {
+  border-left: 4pt solid rgba(180, 3, 92, 0.95);
+  background: rgba(180, 3, 92, 0.15);
+}
+
+.reveal .theorem {
+  border-left: 4pt solid rgba(160, 160, 220, 0.95);
+  background: rgba(205, 205, 240, 0.5);
+}
+
+.reveal .theorem p {
+  font-style: italic;
+  margin: 0.3rem 0;
+}
+
+.reveal .box .title {
+  font-weight: 600;
+  font-size: 14pt;
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  color: var(--header-text-color);
+  text-decoration: underline;
+}
+
+.reveal .footnote {
+  border-top: 2pt solid rgba(180, 180, 180, 0.95);   /* accent color on top */
+  color: #666;                   /* soft gray */
+  text-align: left;              /* align to the right edge */
+  margin-top: 1em;               /* some space above */
+  font-size: 10pt;
+  font-style: italic;            /* or normal if you prefer */
+  line-height: 1.2;
+}
+
+.reveal .video-frame {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0.1rem;
+  padding: 0.2rem;
+  text-align: center;
+  box-sizing: border-box;
+  position: relative;   /* establishes containing block */
+}
+
+.reveal .video-frame .caption {
+  margin: 0.2rem 0.5rem;
+  opacity: 1.0;
+  line-height: 1.2;
+  text-align: left;
+  font-size: 10pt;
+}
+
+.reveal .video-frame video {
+  max-width: 100%;
+  max-height: 95vh;
+  border-radius: 0.2rem;
+  display: inline-block;
+}
+
+.reveal .video-frame .credit {
+  position: absolute;
+  top: 0.4rem;          /* matches frame padding so it sits inside */
+  right: 0.4rem;
+  z-index: 10;          /* keeps it above the video */
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+
+.reveal .video-frame .credit a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.reveal .video-frame .credit a:hover {
+  text-decoration: underline;
+}
+
+.reveal .figure {
+  max-width: 100%; 
+  max-height: 100%;
+  padding-left: 0.01rem;
+  padding-right: 0.4rem;
+  padding-top: 0.01rem;
+  padding-bottom: 0.01rem;
+  margin-top: 0.01rem;
+  margin-bottom: 0.5rem;
+  margin-left: 0.3rem;
+  margin-right: 0.3rem;
+  border-radius: 0.2rem;
+  line-height: 0.1;
+  box-shadow: 1pt 1pt 3pt rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+.reveal .no_padding {
+  padding: 0.01rem 0.01rem;
+}
+
+.reveal img {
+  max-width: 99%;
+  width: 99%;
+  height: auto;
+  margin: 0.01rem 0.01rem
+}
+
+.reveal .figure img {
+  width: 99%;
+  display: block;
+  height: auto;
+  margin: 0.3rem 0.3rem;
+}
+
+.reveal .figure .caption {
+  padding-top: 0.1rem;
+  margin: 0.2rem 0.5rem;
+  opacity: 1.0;
+  line-height: 1.2;
+  text-align: left;
+  font-size: 10pt;
+}
+
+.reveal .table {
+  width: 99%;
+  margin: 0.1rem 0.1rem;
+  background: rgba(220, 220, 240, 0.1);
+  border-collapse: collapse;
+  border-radius: 0.2rem;
+  box-shadow: 0.1rem 0.1rem 0.1rem rgba(200, 200, 255, 0.3);
+  border-top: 1px solid rgba(20, 20, 80, 0.2);
+  border-bottom: 1px solid rgba(20, 20, 80, 0.2);
+}
+
+.reveal .table td {
+  padding: 0.1rem 0.5rem;
+  border-right: 1px solid rgba(20, 20, 80, 0.2);
+  border-left: 1px solid rgba(20, 20, 80, 0.2);
+  border-bottom: 1px solid rgba(20, 20, 80, 0.1);
+  white-space: nowrap;
+}
+
+.reveal .table td:first-child {
+  width: auto;
+  white-space: nowrap;
+  padding-right: 2pt;
+  text-align: left;
+}
+
+.reveal .theader th {
+  padding: 2pt 12pt;
+  border-right: 1px solid rgba(3, 92, 180, 0.6);
+}
+
+.reveal .theader {
+  background: rgba(200, 200, 250, 0.6);
+  color: rgba(20, 20, 80, 0.95);
+  border-radius: 0.2rem;
+}
+
+.reveal .math-annotated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5pt;
+  justify-content: center;
+}
+
+.reveal .math-highlight {
+  background: linear-gradient(135deg, #0ad2ff30 0%, #0ad2ff40 100%);
+  padding: 0.01rem;
+  padding-right: 0.3rem;
+  border-radius: 0.2rem;
+  margin-top: 0.2rem;
+  margin-left: 0.1rem;
+  margin-right: 0rem;
+  margin-bottom: 0rem;
+  text-align: center;
+  box-shadow: 0 1pt 2pt rgba(0, 0, 0, 0.2);
+}
+
+.reveal .katex-display {
+  margin: 0.6rem 0;
+}
+
+.reveal .term {
+  position: relative;
+  padding: 0.3rem 0.6rem;
+  border: 1pt solid #333;
+  border-radius: 0.2rem;
+  background: rgba(255,255,255,0.3);
+}
+
+.reveal .term .label {
+  position: fixed;
+  line-height: 0.9;
+  vertical-align: center;
+  text-align: center;
+  color: #333;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.2rem;
+  /* box-shadow: 0 1pt 2pt rgba(0,0,0,0.15); */
+}
+
+.reveal .cols {
+  display: flex;
+  gap: 0.2rem;
+  align-items: stretch;
+}
+
+.reveal .cols > div {
+  flex:1
+}
+
+.reveal .process-flow {
+  display: flex;
+  align-items: center;       /* vertically center boxes and arrows */
+  justify-content: center;   /* center the whole flow horizontally */
+  gap: 1rem;                 /* horizontal gap between elements */
+  margin: 2rem 0;
+}
+
+.reveal .arrow {
+  font-weight: bold;
+  color: #3057ff;
+}
+
+.reveal .bottom-right-image {
+  float: right;
+  width: 120pt;
+  height: auto;
+  margin: 0 0 2pt 2pt;
+  padding: 0pt 2pt;
+}
+
+.reveal .jump-to-slide {
+  position: fixed;
+  top: 5%;    /* Center vertically */
+  left: 75%;   /* Center horizontally */
+  transform: translate(-50%, -50%); /* Offset to perfectly center the box */
+  margin: 0;
+  color: #404040;
+  background: var(--elements-bg);
+  border-radius: 0.2rem;
+  width: 300pt;
+  box-shadow: 1pt 1pt 5pt rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4pt);
+}
+
+.reveal .question {
+  border-left: 4pt solid #d9d65bff;   /* accent color on left */
+  background: linear-gradient(135deg, #eff97d80 0%, #f3ea0b80 100%);
+  display: flex;
+  align-items: flex-start;
+  gap: 5pt;
+}
+
+.reveal .disadvantage {
+  border-left: 4pt solid #f79631ff;   /* accent color on left */
+  background: linear-gradient(135deg, #fcd1b980 0%, #fabe8080 100%);
+  display: flex;
+  align-items: flex-start;
+  gap: 5pt;
+}
+
+.reveal .advantage {
+  border-left: 4pt solid #09d588ff;   /* accent color on left */
+  background: linear-gradient(135deg, #96fad580 0%, #0bf39c80 100%);
+  display: flex;
+  align-items: flex-start;
+  gap: 5pt;
+}

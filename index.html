@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="ru">
+	<head>
+		<meta charset="utf-8" />
+
+		<title>Сингулярная редуцированная динамика</title>
+
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+		/>
+
+		<link rel="stylesheet" href="reveal/dist/reveal.css" />
+		<link rel="stylesheet" href="reveal/dist/theme/white.css" id="theme" />
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="robotanim.css">
+    <link rel="icon" href="assets/robot-head.svg" type="image/x-icon">
+
+  </head>
+
+	<body>
+
+    <div id="slide-header" class="slide-header">
+      <!-- <iframe
+        src="sirius-logo.html?scale=1.1&basecolor=%234040F0&hicolor=%238080FF"
+        width="60pt"
+        height="50pt"
+        frameborder="0"
+        scrolling="no">
+      </iframe> -->
+      <!-- <img style="width: 50px;" src="assets/sirius-logo.svg" alt="sirius-logo"> -->
+      <div class="subtitle" id="slide-subtitle">##</div>
+    </div>
+
+    <div style="position: fixed; right: 1rem; top: 0.5rem;">
+      <img style="width: 220px; z-index: 105;" src="assets/sirius-logo-with-text.svg" alt="sirius-logo">
+    </div>
+
+    <div class="slide-foot">
+      <div style="display: flex; gap: 1.5rem; align-items: center">
+        <div class="robot">
+          <div class="antenna left"></div>
+          <div class="antenna right"></div>
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+          <div class="arm left"></div>
+          <div class="head"></div>
+          <div class="nose"></div>
+          <div class="eye"></div>
+          <div class="body"></div>
+          <div class="arm right"></div>
+        </div>
+        <div>
+          <div class="title">Скользящие режимы в траекторном управлении</div>
+          <div class="author">
+            М. О. Суров
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="slides">
+
+        <section data-title="">
+          <h1>
+            Управление на скользящих режимах и <br>
+            стабилизация инвариантного подпространства <br>
+            линейных периодических систем
+          </h1>
+
+          <div class="cols" style="margin-top: 3rem;">
+
+            <div style="flex: 0.6; align-self: center; margin-left: 2rem;"> <!-- col Info -->
+
+              <div class="cols"> <!-- Author -->
+                <div style="align-items: center; flex: 0.25">
+                  <img class="img" src="assets/researchgate.svg" alt="ResearchGate" style="width: 120px; display: block; height: auto; margin: 0 auto;">
+                  <div style="font-size: 14pt; line-height: 1.2;">ResearchGate</div>
+                </div>
+                <div class="author" style="margin-left: 1rem; margin-top: 0; margin-bottom: 0; text-align: left; line-height: 1.5;">
+                  Максим Олегович Суров<br>
+                  кандидат технических наук<br>
+                  ведущий инженер-исследователь<br>
+                  <a class="email">&#9993 surov.m.o@gmail.com</a>
+                </div>
+              </div> <!-- cols Author -->
+
+              <div class="cols" style="margin-top: 1rem;"> <!-- Sirius Logo -->
+                <div style="flex: 0.25">
+                  <img style="width: 120px;" src="assets/sirius-logo-anim.svg" alt="sirius-logo">
+                </div>
+                <div style="flex: 0.8; text-align: left; align-self: center; font-weight: 600; color: #89caff; text-shadow: 1px 1px 2px #202020A0;">
+                  <div style="font-size: 22pt;">Сириус</div>
+                  <div style="font-size: 14pt;">
+                    научно-технологический 
+                    <br>
+                    университет
+                  </div>
+                </div>
+              </div> <!-- cols Sirius Logo -->
+
+            </div> <!-- col Info -->
+
+            <div style="margin-top: 20pt; flex: 0.6"> <!-- col Video -->
+              <div class="video-frame">
+                <video src="assets/butterfly-sliding-control.mp4" controls autoplay muted loop playsinline></video>
+              </div>
+            </div> <!-- col Video -->
+
+          </div> <!-- cols -->
+
+        </section>
+
+        <section>
+          <h1>
+            Траекторное управление роботами
+          </h1>
+        </section>
+
+        <section data-title="Задача траекторного управления">
+          <div class="cols" style="align-items: center;">
+            <div style="flex: 1.1">
+              <div class="regular">
+                <div class="title">
+                  Задача
+                </div>
+                <ul>
+                  <li>известные физические параметры робота, точнее &mdash; динамика робота &mdash; зависимость положений, скоростей от управляющих сигналов и времени</li>
+                  <li>задана желаемая траектория движения робота</li>
+                </ul>
+                <p>Каким образом заставить робота двигаться по желаемой траектории?</p>
+              </div>
+
+              <div class="box issue">
+                <div class="title">Сложности</div>
+                <ul>
+                  <li>начальное положения робота может не совпадать с начальной точкой траектории</li>
+                  <li>на робот действуют внешние возмущения</li>
+                  <li>сенсоры могут выдавать не совсем верные измерения</li>
+                  <li>модель робота не точная, т.е. фактическое поведение может отличаться от предсказаний модели</li>
+                </ul>
+              </div>
+
+              <div class="regular">
+                Необходимо разработать алгоритм вычисления управляющих сигналов (закон обратной связи), чтобы робот двигался вдоль желаемой траектории.
+              </div>
+            </div>
+
+            <div style="flex: 0.9;">
+              <div class="box example">
+                <div class="title">Пример</div>
+                Колёсный робот с двумя прицепами.
+                Движение задним ходом по заранее заданной траектории &mdash; тягач толкает прицепы. Начальное состояние отстоит от заданной траектории. Геометрия системы точно не известна.
+              </div>
+              <div class="video-frame">
+                <video src="assets/car-trailers.0shaped.rev.mp4" controls autoplay muted loop playsinline></video>
+            </div>
+          </div>
+
+        </section>
+
+        <section data-title="Формальная постановка">
+          <div class="cols" style="align-items: center;">
+            <div style="flex: 1">
+              <div class="regular">
+                <div class="title" >
+                  Динамика робота
+                </div>
+                Объект управления — аффинная по управлению динамическая система
+                $$
+                  \dot x = f(x) + g(x) \, u, \quad x\in\mathbb{R}^n, \quad u\in\mathbb{R}^m
+                $$
+
+                <table class="table">
+                  <tbody>
+                    <tr>
+                      <td> $x$ </td>
+                      <td> состояние динамической системы </td>
+                    </tr>
+                    <tr>
+                      <td> $u$ </td>
+                      <td> управляющие воздействия </td>
+                    </tr>
+                    <tr>
+                      <td> $f : \mathbb{R}^n \to \mathbb{R}^n$ </td>
+                      <td> </td>
+                    </tr>
+                    <tr>
+                      <td> $g : \mathbb{R}^n \to \mathbb{R}^{n\times m}$ </td>
+                      <td> известные гладкие функции </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+              </div>
+
+              <div class="regular">
+                <div class="title" >
+                  Периодичнеская траектория робота
+                </div>
+                Две гладкие $T$-периодические функции 
+                $$
+                  x_\star(t) \quad \text{и} \quad u_\star(t)
+                $$
+                являются решением динамической системы (реализуемой траекторией робота), если удовлетворяют
+                $$
+                  \frac{dx_\star(t)}{dt} = f(x_\star(t)) + g(x_\star(t)) \, u_\star(t) \quad \forall t \in \mathbb{R}.
+                $$
+              </div>
+            </div>
+
+            <div style="flex: 1">
+
+              <div class="regular">
+                <div class="title" >
+                  Задача
+                </div>
+                Известна динамика робота &mdash; функции $f$, $g$; известна номинальная траектория &mdash; функции $x_\star$, $u_\star$. Требуется
+                разработать закон управления 
+                $$
+                  u = u(x, x_\star),
+                $$
+                что $x_\star(t)$ является <em>устойчивой траекторий</em> замкнутой системы:
+                $$
+                  \dot x = f(x) + g(x) \, u(x, x_\star).
+                $$
+              </div>
+
+              <div class="box note" style="margin-top: 5rem;">
+                <div class="title">
+                  Замечание
+                </div>
+                Будем считать, что фазовое пространство динамической системы имеет тривиальную топологию. 
+                Хотя данное предположение не выполняется для рассматриваемых роботов, 
+                нас интересует поведение робота в окрестности заданной траектории, 
+                где можно ввести локальные координаты в $\mathbb{R}^n$.
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <section data-title="Орбитальная устойчивость">
+          <div class="cols">
+            <div style="flex: 1">
+
+              <div class="regular">
+                Рассмотрим замкнутую систему
+                $$
+                  \dot x = f(x) + g(x) \, u(x, x_\star) =: \phi(x)
+                $$
+                и её частное периодическое решение $x_\star(t)$.
+              </div>
+
+              <div class="box note">
+                <div class="title"> Определение: орбита </div>
+                траектории $x_\star(t)$ &mdash; множество точек фазового пространства, через которые проходит траектория
+                \[
+                  \mathrm{orb} \, x_{\star} := \left\{ x\in\mathbb{R}^{n}\mid x=x_{\star}\!\left(t\right),\,t\in [0, T]\right\}.
+                \]
+              </div>
+
+              <div class="box note">
+                <div class="title">
+                  Определение: трубчатая окрестность
+                </div>
+                орбиты $\mathrm{orb} \, x_{\star}$ &mdash; множество точек фазового пространства, отстоящих от орбиты менее, чем на $\varepsilon:$
+                \[
+                  U_{\varepsilon} := \left\{ x\in\mathbb{R}^{n}\mid\mathrm{dist}\left(x, \mathrm{orb} \, x_{\star}\right)<\varepsilon\right\}.
+                \]
+                Расстояние от точки $x$ до орбиты определяется как
+                \[
+                  \mathrm{dist}\left(x, \mathrm{orb} \, x_{\star}\right) := \min_{t\in[0, T]} \left\Vert x - x_\star(t) \right\Vert.
+                \]
+
+              </div>
+            </div>
+
+            <div style="flex: 1">
+              <div class="box note">
+                <div class="title">
+                  Определение: орбитальная устойчивость
+                </div>
+                Рассмотрим уравнение:
+                $$
+                  \dot{x} = \phi(x)
+                $$
+                и его частное решение $x_\star(t)$. 
+                <br>
+                Решение $x_\star(t)$ является <em><b>орбитально устойчивым</b></em>,
+                если для любого (сколь угодно малого) $\epsilon > 0$ всегда можно указать $\delta = \delta(\epsilon) > 0$, что любое решение задачи Коши
+                $$
+                  \dot x = \phi(x), \quad x(t_0) \in U_\delta
+                $$
+                не покидает трубку $U_\epsilon$:
+                $$
+                  x(t) \in U_\epsilon \quad \forall t \geq t_0.
+                $$
+              </div>
+
+              <div class="box note">
+                <div class="title">
+                  Определение: асимптотическая орбитальная устойчивость
+                </div>
+                Дополнительное требуем, чтобы
+                $$
+                  \mathrm{dist}(x(t), \mathrm{orb}\,x_\star) \to 0 \quad \text{при} \quad t \to \infty.
+                $$
+              </div>
+
+            </div>
+
+            <div style="flex: 0.8">
+              <figure class="figure">
+                <img class="img" src="assets/orbital-stability.svg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Произвольное частное решение $x_s(t)$ начинается в $U_\delta$ и не покидает $U_\epsilon$.
+                </figcaption>
+              </figure>
+
+              <div class="box problem">
+                Требуется разработать закон управления $u(x, x_\star)$, который обеспечит асимптотическую орбитальную устойчивость траектории $x_\star$.
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+
+        <section>
+          <h1>
+            Трансверсальная линеаризация
+          </h1>
+        </section>
+
+        <section data-title="Трансверсальные координаты">
+          <div class="cols">
+            <div class="regular" style="flex:1">
+              Пусть отображение $x_\star : \mathbb{R} \to \mathbb{R}^n$ определяет регулярную гладкую замкнутую кривую.
+              <br>
+              Это позволяет определить в окрестности орбиты новые координаты
+              <table class="table">
+                <tbody>
+                  <tr>
+                    <td> $\tau \in \mathbb{R}$ </td>
+                    <td> переменная проекции на траекторию </td>
+                  </tr>
+                  <tr>
+                    <td> $\xi \in \mathbb{R}^{n-1}$ </td>
+                    <td> трансверсальные координаты </td>
+                  </tr>
+                </tbody>
+              </table>
+              в виде
+              $$
+                x = \alpha(\tau, \xi),
+              $$
+              где отображение 
+              \[
+                \alpha : \mathbb{R}\times\mathbb{R}^{n-1} \to \mathbb{R}^n
+              \]
+              удовлетворяет
+              \[
+                \alpha(\tau, 0) = x_\star(\tau) \quad \text{и} \quad
+                \mathrm{rank} \, d \alpha(\tau, 0) = n \quad \forall \tau
+              \]
+              и индуцирует диффеоморфизм из $S^1 \times \mathbf{B}_\varepsilon(0)$ в $U(x_\star).$
+              <br>
+              Существует обратное преобразование
+              \[
+                \tau = \pi(x), \quad \xi = \beta(x),
+              \]
+              причём
+              $$
+                \beta(x) = 0 \iff x \in \mathrm{orb} x_\star
+              $$
+
+            </div>
+            <div style="flex:1" class="left_sep regular">
+              Преобразование может быть задано в виде<sup>*</sup>
+              \[
+                x = \alpha(\tau, \xi) := x_\star(\tau) + \sum_{i=1}^{n-1} \mathbf{e}_i(\tau) \, \xi_i,
+              \]
+              тогда переменная проекции вычисляется как ближайшая на траектории точка:
+              \[
+                \tau = \pi(x) := \arg \min_{\nu \in [0, T)} \left\Vert x - x_\star(\nu) \right\Vert.
+              \]
+              Вектора 
+              \[
+                \mathbf{e}_i(\tau), \quad i=1 \dots n-1,
+              \]
+              образуют ортонормированный базис ортогонального дополнения касательного вектора
+              \[
+                \upsilon(\tau) := \left\Vert \frac{d x_\star(\tau)}{d\tau} \right\Vert^{-1} \frac{d x_\star(\tau)}{d\tau}.
+              \]
+              Выполняется
+              \[
+                \mathbf{e}_i^\top\!(\tau) \, \mathbf{e}_j(\tau) = \delta_{ij}, \quad
+                \mathbf{e}_i^\top\!(\tau) \, \upsilon(\tau) = 0.
+              \]
+
+              <br>
+              <br>
+              <div class="footnote">
+                * M. Surov, S. Gusev and L. Freidovich, 
+                Constructing Transverse Coordinates for Orbital Stabilization of Periodic Trajectories, 2020 ACC
+              </div>
+            </div>
+            <div style="flex:1">
+              <figure class="figure">
+                <img class="img" src="assets/hyperplane-basis-vectors-3d.svg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Локальные координаты в окрестности орбиты. Секущая гиперплоскость
+                  \[
+                    S_\tau = \left\{ x \in U_\varepsilon(x_\star) \mid \pi(x) = \tau \right\}.
+                  \]
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Трансверсальная динамика">
+          <div class="cols">
+            <div class="regular">
+              Новое управление (стабилизирующая добавка):
+              \[
+                w := u - u_\star(\tau).
+              \]
+              После подстановки получим
+              \[
+                \dot{x}=\frac{\partial\alpha\left(\tau,\xi\right)}{\partial\left(\tau,\xi\right)}\begin{pmatrix}\dot{\tau}\\
+                \dot{\xi}
+                \end{pmatrix}=f\left(\alpha\left(\tau,\xi\right)\right)+g\left(\alpha\left(\tau,\xi\right)\right)\left(u_{\star}\left(\tau\right)+w\right).
+              \]
+              Разрешаем относительно $\dot\tau, \dot\xi$ и используем свойства преобразования:
+              \[
+                \begin{aligned}
+                  \dot{\xi} &= A\left(\tau\right)\xi+B\left(\tau\right)w+r_{1}\left(\tau,\xi\right) \\
+                  \dot{\tau} &= 1+a\left(\tau\right)\xi+b\left(\tau\right)w+r_{2}\left(\tau,\xi\right),
+                \end{aligned}
+              \]
+              где функции
+              \[
+                A(\tau) \in \mathbb{R}^{n\times n}, \quad 
+                B(\tau) \in \mathbb{R}^{n\times m}, \quad
+                a(\tau) \in \mathbb{R}^{1\times n}, \quad
+                b(\tau) \in \mathbb{R}^{1\times m}
+              \]
+              являются периодическими с периодом $T$. Добавки
+              \[
+                r_{1}\left(\tau,\xi\right)\in\mathbb{R}^{n}, \quad 
+                r_{2}\left(\tau,\xi\right)\in\mathbb{R}, \quad
+              \]
+              также периодичны по $\tau$ и содержат слагаемые порядка $\xi^2$.
+              <br>
+              При малых $\xi, w$ выполняется $\dot\tau > 1$ и допустима замена
+              \[
+                \frac{d}{dt} \mapsto \frac{d}{d\tau}.
+              \]
+              В результате получим трансверсальную динамику &mdash; динамическую систему размерности $(n-1)$:
+              <div class="math-highlight">
+                \[\begin{align}
+                  \frac{d\xi}{d\tau} = A\left(\tau\right)\xi+B\left(\tau\right)w + r\left(\tau, \xi, w\right).
+                \end{align}\]
+              </div>
+            </div>
+            <div class="regular left_sep">
+              Трансверсальная динамика описывает эволюцию отклонения некоторого решения от $\mathrm{orb}\, x_\star$.
+              <br>
+              Из асимптотической устойчивости тривиального решения $\xi = 0$ системы (1)
+              следует асимптотическая орбитальная устойчивость траектории $x_\star$<sup>*</sup>. 
+              <br>
+              Рассмотрим линеаризованную систему 
+              \[
+                \frac{d\bar\xi}{d\tau} = A(\tau) \bar\xi + B(\tau) w,
+              \]
+              где коэффициенты $A, B$ являются $T$-периодическими.
+              <br>
+              Предположим, что существует функция 
+              \[
+                K(\tau) \in \mathbb{R}^{m \times n}, \quad K(\tau + T) = K(\tau),
+              \]
+              что тривиальное решение уравнения
+              \[
+                \frac{d\bar{\xi}}{d\tau}=A\left(\tau\right)\bar{\xi}+B\left(\tau\right)w,\quad w=K\left(\tau\right)\bar{\xi}
+              \]
+              является асимптотически устойчивым. Тогда обратная связь
+              \[
+                u(x) = u_\star(\pi(x)) + K(\pi(x)) \, \beta(x)
+              \]
+              обеспечит локальную орбитальную асимптотическую устойчивость $x_\star$.
+
+              <br>
+              <br>
+              <div class="box problem">
+                Существует ли функция $K(\tau)$ с указанными свойствами?
+                <br>
+                Как найти $K(\tau)$?
+              </div>
+
+              <br>
+              <div class="footnote">
+                * G. A. Leonov,
+                On stability in the first approximation, J. Appl. Maths Mechs, 1998
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Линейно-квадратичный регулятор для периодических систем">
+          <div class="cols">
+            <div class="regular">
+              Проблема стабилизируемости линейных периодических систем была исследована в работах <em><b>Владимира Андреевича Якубовича</b></em>.
+              <br>
+              Периодическая система
+              \[
+                \dot x = A(t) x + b(t) u.
+              \]
+              Оптимизационная задача
+              \[
+                x(0) = x_0, \quad J = \int_0^\infty x^\top G(t) x + 2 x^\top g(t) u + u^\top \Gamma(t) u dt \to \min
+              \]
+              Пусть $X$ &mdash; эволюционная матрица уравнения $\dot x = A(t) x$, т.е. 
+              \[
+                \dot X = A(t) X, \quad X(0) = I.
+              \]
+              Если граммиан управляемости на периоде является положительно определённым:
+              \[
+                \int^{T}_{0}X^{-1}\!\left(t\right)b\left(t\right)b^{\top}\left(t\right)X^{-\top}\!\left(t\right)dt > 0,
+              \]
+              то система экспоненциально стабилизируема.
+              В этом случае существует стабилизирующее периодическое решение $R(t)$ уравнения Риккати
+              \[
+                \dot R + R A + A^\top R + G = (Rb + g) \gamma^{-1} (Rb + g)^\top.
+              \]
+              Это решение позволяет построить стабилизирующую обратную связь
+              \[
+                u(t, x) = K(t) \, x, \quad K(t) = -(R(t) b(t) + g(t)) \Gamma^{-1}(t).
+              \]
+            </div>
+            <div class="regular">
+              <figure class="figure">
+                <img class="img" src="assets/частотная-теорема.png"
+                    alt="Частотная теорема">
+                <figcaption class="caption">
+                  В. А. Якубович, Линейно-квадратичная задача оптимизации и частотная теорема для периодических систем. I., 1986
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+        </section>
+
+        <section data-title="Решение задачи орбитальной стабилизации">
+          <div class="process-flow">
+            <div class="rect">
+              <b>Заданы</b>: динамическая система
+              \[
+                \dot{x} = f(x) + g(x) u, \quad x\in\mathbb{R}^n, \quad u\in\mathbb{R}^m
+              \]
+              и её $T$-периодическое решение 
+              \[
+                x = x_*(t), \quad u = u_*(t).
+              \]
+            </div>
+            <div class="arrow"> &#8658; </div>
+            <div class="rect">
+              Преобразование координат $x\simeq (\tau,\xi)$
+              \[
+                \tau = \pi(x) \in \mathbb{R} \quad \text{и} \quad \xi = \beta(x) \in \mathbb{R}^{n-1}
+              \]
+              новое управление $u\mapsto w$:
+              \[
+                u := u(w, x),
+              \]
+              удовлетворяющее
+              \[
+                \frac{d}{dt} x_*(t) \equiv f(x_*(t)) + g(x_*(t)) u(0, x_*(t)).
+              \]
+            </div>
+            <div class="arrow"> &#8658; </div>
+            <div class="rect">
+              Динамика в новых координатах
+              $$\begin{aligned}
+                \frac{d\xi}{dt} &= A(\tau) \xi + B(\tau) w + r_1(\tau, \xi) \\
+                \frac{d\tau}{dt} &= 1 + a(\tau) \xi + b(\tau) w + r_2(\tau, \xi).
+              \end{aligned}$$
+            </div>
+            <div class="arrow"> &#8658; </div>
+          </div>
+          <div class="process-flow" style="justify-content: right;">
+            <div class="arrow"> &#8658; </div>
+            <div class="rect" style="max-width: 30%;">
+              Замена переменной дифференцирования, линеаризация по $\xi$ и $w$. 
+              Получаем линеаризованную трансверсальную динамику
+              \[
+                \frac{d\bar\xi}{d\tau}=A\left(\tau\right)\bar\xi + B\left(\tau\right)w
+              \]
+              с периодическими коэффициентами $A$, $B$.
+            </div>
+            <div class="arrow"> &#8658; </div>
+            <div class="rect" style="max-width: 32%;">
+              Для линеаризованной системы находится стабилизирующее периодическое решение $P(\tau)$ уравнения Риккати
+              \[
+                \frac{dP}{d\tau} + P A + A^\top P + G - P B R^{-1} B^\top P + Q = 0.
+              \]
+              Решение $P(\tau)$ позволяет построить закон управления
+              \[\begin{aligned}
+                w(\tau, \bar\xi) &:= K(\tau) \, \bar\xi, \quad \text{где}\\
+                K(\tau) &:= -R^{-1} B^\top(\tau) P(\tau).
+              \end{aligned}\]
+
+            </div>
+            <div class="arrow"> &#8658; </div>
+            <div class="rect" style="max-width: 25%;">
+              Закон управления
+              \[
+                u(x) = u\left(K(\pi(x))\,\beta(x),x\right)
+              \]
+              обеспечивает локальную асимптотическую устойчивость $\mathrm{orb} \, x_\star$.
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h1>
+            Управление на скользящих режимах
+          </h1>
+        </section>
+
+        <section data-title="Неполноприводные системы">
+          <div class="cols">
+            <div class="regular">
+              Объект управления задан уравнениями Лагранжа-Эйлера с $2$ степенями свободы и $1$ управлением:
+              \[\begin{equation}
+                M(q) \ddot q + C(q, \dot q) \dot q + G(q) = F u,
+              \end{equation}\]
+              <table class="table">
+                <tbody>
+                  <tr>
+                    <td> $q \in \mathbb{R}^2$ </td>
+                    <td> обобщённые координаты </td>
+                  </tr>
+                  <tr>
+                    <td> $x \equiv (q, \dot q)$ </td>
+                    <td> фазовые координаты </td>
+                  </tr>
+                  <tr>
+                    <td> $u \in \mathbb{R}$ </td>
+                    <td> управление </td>
+                  </tr>
+                  <tr>
+                    <td>$F \in \mathbb{R}^{2} \setminus \{ 0 \}$</td>
+                    <td>отображает управляющие сигналы<br> в обобщённые силы</td>
+                  </tr>
+                  <tr>
+                    <td>$M(q) \in \mathrm{PD}(2)$</td>
+                    <td>матрица кинетической энергии</td>
+                  </tr>
+                </tbody>
+              </table>
+              Периодическая траектория $q_\star(t)$ лежит на некоторой поверхности 
+              \[
+                h(q) = 0, \quad h : \mathbb{R}^2 \to \mathbb{R}, \quad dh(q) \ne 0,
+              \]
+              то есть $q_\star(t)$ удовлетворяет
+              \[
+                h(q_\star(t)) = 0.
+              \]
+              При условии
+              \[
+                dh\,M^{-1}F \ne 0,
+              \]
+              можно<sup>*</sup> ввести новое управление $w$ как
+              \[\begin{equation}
+                w:=dh\,M^{-1}\left(-C\dot{q}-G\right)+L^{2}_{\dot{q}}h+\boxed{k_{1}h+k_{2}L_{\dot{q}}h}+\boxed{dh\,M^{-1}F}\,u
+              \end{equation}\]
+              где $\nu_1, \nu_2 > 0$ &mdash; параметры алгоритма.
+
+              <br>
+              <div class="footnote">
+                * A.Shiriaev et al., Constructive Tool for Orbital Stabilization of
+                Underactuated Nonlinear Systems: Virtual Constraints Approach, IEEE TAC, 2005
+              </div>
+            </div>
+            <div class="regular left_sep">
+              Для системы (1) с управлением (2) заданы некоторые трансверсальные координаты
+              \[
+                \tau = \pi(q, \dot q) \in \mathbb{R}, \quad \xi = \beta(q, \dot q) \in \mathbb{R}^3.
+              \]
+              Соответствующая трансверсальная динамика имеет вид
+              \[\begin{equation}
+                \frac{d \xi }{d\tau} = A(\tau) \xi + B(\tau) w + r(\tau, \xi, w).
+              \end{equation}\]
+              <br>
+
+              <div class="box theorem">
+                <div class="title">
+                  Теорема: существование устойчивого подпространства<sup>*</sup>
+                </div>
+                Рассмотрим систему (3), полученную из (1) с управлением (2) при $w = 0$, $\nu_1 > 0$, $\nu_2 > 0$: 
+                \[\begin{equation}
+                  \frac{d \xi}{d\tau} = A(\tau) \xi.
+                \end{equation}\]
+                Тогда уравнение (4) имеет по меньшей мере $2$ устойчивых множителя Флоке 
+                \[
+                  \vert\mu_{1,2}\vert < 1.
+                \]
+                Если матрица монодромии уравнения (4) является диагонализируемой, 
+                то соответствующие им решения образуют устойчивое линейное пространство размерности $2$:
+                \[
+                  \mathcal{S}_\tau := \mathrm{span} \left\{\mathbf{e}_1(\tau), \mathbf{e}_{2}(\tau)\right\}.
+                \]
+              </div>
+
+              <div class="footnote">
+                * M.Surov, L.Freidovich, Sliding Mode Control and Subspace Stabilization Methodology for the Orbital Stabilization of Periodic Trajectories, IFAC 2026.
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- <section data-title="Стабилизация устойчивого подпространства линейной системы">
+          <div class="cols">
+            <div class="regular">
+            </div>
+            <div class="regular">
+            </div>
+          </div>
+        </section> -->
+
+        <section data-title="Стабилизация частично устойчивой линейной периодической системы">
+          <div class="cols">
+            <div class="regular">
+              <div class="box theorem">
+                <div class="title">
+                  Теорема
+                </div>
+                Рассмотрим линейную систему
+                \[
+                  \frac{d\bar\xi}{d\tau} = A\left(\tau\right) \bar\xi + B\left(\tau\right) w
+                \]
+                где $\bar\xi \in \mathbb{R}^3$, $w \in \mathbb{R}$, функции
+                $A(\tau) \in \mathbb{R}^{3\times3}$ и $B(\tau) \in \mathbb{R}^{3\times1}$ являются периодическими с периодом $T.$
+                Предположим, что система без управления:
+                \[
+                  \frac{d \bar\xi}{dt} = A\left(\tau\right) \bar\xi,
+                \]
+                имеет решения $\bar\xi = \mathbf{e}_{1}\left(\tau\right)$, $\bar\xi = \mathbf{e}_{2}\left(\tau\right)$,
+                удовлетворяющие 
+                \[
+                  \lim_{\tau\to\infty}e_{i}\left(\tau\right)=0.
+                \]
+                Кроме того, для всех $\tau$ вектора $\mathbf{e}_{1}\left(\tau\right)$, $\mathbf{e}_{2}\left(\tau\right)$ и $B\left(\tau\right)$ линейно независимы.
+                Определим переменную скольжения
+                \[
+                  z := n^{\top}\!(\tau) \, \bar\xi \in\mathbb{R}, \quad \text{где} \quad
+                  n(\tau) := \frac{\mathbf{e}_{1}\left(\tau\right)\times \mathbf{e}_{2}\left(\tau\right)}{\left\Vert \mathbf{e}_{1}\left(\tau\right)\times \mathbf{e}_{2}\left(\tau\right)\right\Vert }\in\mathbb{R}^{3},
+                \]
+                "$\times$" обозначат стандартное векторное произведение в $\mathbb{R}^3$.
+                Тогда, для любого $\nu_3>0$, обратная связь
+                \[
+                  w\left(\tau, \bar\xi\right) = -\frac{n^{\top} \! \left(\tau\right)A\left(\tau\right)n\left(\tau\right)z + \nu_3 \, \mathrm{sign}\left(z\right)}{n^{\top} \! \left(\tau\right)B\left(\tau\right)}
+                \]
+                обеспечивает глобальную асимптотическую устойчивость тривиального решения.
+              </div>
+            </div>
+            <div style="flex: 0.65; margin-top: 40pt;">
+              <figure class="figure">
+                <img src="assets/invariant-subspace.svg"
+                    alt="Stable subspace"
+                    style="width:100%">
+                <figcaption class="caption">
+                  Переходной процесс: траектория достигает $\mathcal{S}_\tau$ за конечное время, затем экспоненциально сходится к $\bar\xi = 0$.
+                </figcaption>
+              </figure>
+
+              <div class="box remark">
+                <div class="title"> Замечание</div>
+                Обратная связь $w(\tau,\bar\xi)$ обеспечивает динамику для переменной $z$:
+                $$
+                  \frac{dz}{d\tau} = -\nu_3\,\mathrm{sign}(z).
+                $$
+              </div>
+            </div>
+          </div>
+
+          <div class="footnote" style="max-width: 60%; margin-top: -2pt;">
+            * Доказательство см. в M. Surov, "Sliding-Mode-Based Control Design for the Butterfly Robot," IEEE TCST, 2025
+          </div>
+
+        </section>
+
+        <section data-title="Робот Бабочка">
+          <div class="cols">
+            <div class="regular" style="padding: 0 0;">
+              <figure class="figure">
+                <img src="assets/butterfly-artwork.png"
+                    alt="Stable subspace"
+                    style="width:100%">
+                <figcaption class="caption">
+                  
+                </figcaption>
+              </figure>
+            </div>
+            <div class="regular" style="padding: 0 0;">
+              <figure class="figure">
+                <img src="assets/butterfly_generalized_coordinates.svg"
+                    alt="Stable subspace"
+                    style="width:100%">
+                <figcaption class="caption">
+                  Кинематика робота.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="regular" style="padding: 0 0;">
+              <figure class="figure">
+                <img src="assets/butterfly_reference_trajectory.svg"
+                    alt="Stable subspace"
+                    style="width:100%">
+                <figcaption class="caption">
+                  Периодическая траектория робота.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Периодическое движение робота Бабочка" data-background-gradient="radial-gradient(#000, #333)">
+          <div class="video-frame">
+            <video src="assets/butterfly-sliding-control.mp4" controls autoplay muted loop playsinline class="video"></video>
+            <div class="credit">
+              <a href="https://youtu.be/v6cUUEJ9Aaw">youtu.be/v6cUUEJ9Aaw</a>
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Отслеживание траектории">
+          <div class="cols">
+            <div class="regular">
+              Устойчивое подпространство линейной системы находится
+              <ul>
+                <li>
+                  По теории Флоке, через собственные вектора матрица монодромии<sup>*</sup> находятся
+                  $\mathbf{e}_1$, $\mathbf{e}_2$. Далее вычисляется 
+                  \[
+                    n(\tau) := \frac{\mathbf{e}_{1}\left(\tau\right)\times \mathbf{e}_{2}\left(\tau\right)}{\left\Vert \mathbf{e}_{1}\left(\tau\right)\times \mathbf{e}_{2}\left(\tau\right)\right\Vert },
+                  \]
+                  Чтобы получить искомую периодическую функцию $n(\tau)$ нужна высокая точность вычислений.
+                </li>
+                <li>
+                  Интегрированием сопряжённой системы<sup>**</sup>
+                  \[
+                    \frac{dn}{d\tau}=-\left(\mathbf{I}-nn^{\top}\right)A\left(\tau\right)n.
+                  \]
+                  Если $\vert\mu_3\vert > \max(\vert\mu_1\vert, \vert\mu_2\vert)$, то решение задачи Коши с 
+                  почти любыми начальными условиями $n(T) \in S^2$ при интегрировании в обратном времени
+                  сходится экспоненциально быстро к $n(\tau)$, определяющему устойчивое подпространство
+                  \[
+                    \mathcal{S}_\tau = \left\{ \xi \in \mathbb{R}^3 \mid n^\top\!(\tau) \xi = 0 \right\}.
+                  \]
+                </li>
+              </ul>
+            </div>
+            <div class="regular" style="padding: 0 0;">
+              <figure class="figure">
+                <img class="img" src="assets/stable_subspace.svg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Устойчивое подпространство трансверсальной динамики.
+                </figcaption>
+              </figure>
+              <figure class="figure">
+                <img class="img" src="assets/trajectory_tracking.svg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Отслеживание фазовой траектории.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="regular" style="padding: 0 0;">
+              <figure class="figure">
+                <img class="img" src="assets/transient.svg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Поведение трансверсальных координат, переменная скольжения, управление, силы реакции.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+          <div class="footnote">
+            * В.А. Якубович и В.М. Старжинский, Линейные дифференциальные уравнения с периодическими коэффициентами, 1972.
+            <br>
+            ** M. Surov, L. Freidovich, Sliding Mode Control and Subspace Stabilization Methodology for the Orbital Stabilization of Periodic Trajectories, IFAC 2026.
+          </div>
+
+        </section>
+
+        <section data-title="Условие линейной независимости векторов">
+          <div class="cols">
+
+            <div style="flex: 0.8">
+              <div class="box remark">
+                <div class="title">
+                  Замечание
+                </div>
+                Для системы
+                \[
+                  \frac{d\bar\xi}{d\tau} = A\left(\tau\right) \bar\xi + B\left(\tau\right) w
+                \]
+                было сделано предположение
+                \[
+                  n^\top(\tau) B(\tau) \ne 0
+                \]
+                (эквивалентно, вектора $e_1(\tau),$ $e_2(\tau)$ и $B(\tau)$ линейно независимы для всех $\tau$).
+                <br>
+                Если это предположение нарушается, то сходимость с постоянной скоростью переменной $z$ невозможна:
+                $$
+                  \frac{dz}{d\tau} = -\nu_3 \,\mathrm{sign}(z)
+                $$
+                Проблема была рассмотрена в ряде работ<sup>*</sup>.
+              </div>
+              <div class="footnote" style="max-width: 95%">
+                * L. Ovalle, L. Fridman, "Sliding mode control for systems with zero-crossing control gain under matched and mismatched disturbances," Automatica, vol. 159, 2024.
+              </div>
+            </div>
+            <div>
+              <div class="box theorem">
+                <div class="title">
+                  Модификация закона управления<sup>*</sup>
+                </div>
+                Если функция $n^{\top}\!\left(\tau\right)B\left(\tau\right)$ имеет конечное число нулей на отрезке $[0, T]$, можно заменить обратную связь
+                \[
+                  w\left(\tau,\xi\right)=-\boxed{\frac{n^{\top}\!\left(\tau\right)A\left(\tau\right)n\left(\tau\right)}{n^{\top}\!\left(\tau\right)B\left(\tau\right)}} \, z-
+                  \boxed{\frac{\nu_{3}}{n^{\top}\!\left(\tau\right)B\left(\tau\right)}}\,\mathrm{sign}\left(z\right)
+                \]
+                на
+                \[
+                  w\left(\tau,\xi\right)=-\boxed{\nu_{4}\,\sigma\left(n^{\top}\!\left(\tau\right)B\left(\tau\right)\right)} \, z
+                  -\boxed{\nu_{3}\,\sigma\left(n^{\top}\!\left(\tau\right)B\left(\tau\right)\right)} \, \mathrm{sign}\left(z\right)
+                \]
+                где $\sigma(\cdot)$ &mdash; непрерывная функция (приближение $\mathrm{sign}$), удовлетворяющая
+                \[
+                  \sigma : \mathbb{R} \to \mathbb{R}, \quad x \sigma(x) > 0 \quad \forall \, x \in \mathbb{R}\setminus\{0\}, \quad \sigma(0) = 0,
+                \]
+                можно выбрать
+                $\sigma := \frac{x}{\left\vert x\right\vert + \varepsilon}.$
+                Новый закон управления обеспечивает динамику переменной $z$:
+                <div class="math-annotated">
+                  <span>
+                    $$\frac{dz}{d\tau}=$$
+                  </span>
+                  <span class="term">
+                    <span class="math"> $$ \left(n^{\top}A\,n-\nu_{4} \, n^{\top}B\,\sigma\left(n^{\top}B\right)\right) $$ </span>
+                    <span class="label"> периодично по $\tau$ </span>
+                  </span>
+                  <span class="math"> $$ z - $$ </span>
+                  <span class="term">
+                    <span class="math"> $$ \quad \nu_{3} \, n^{\top}B\,\sigma\left(n^{\top}B\right) \quad $$ </span>
+                    <span class="label">неотр. периодич.<br> функция от $\tau$ </span>
+                  </span>
+                  <span class="math"> $$ \mathrm{sign}\left(z\right) $$ </span>
+                </div>
+                <br>
+                <br>
+                и глобальную асимптотическую устойчивость тривиального решения при $\nu_3 > 0$ и достаточно большом $\nu_4$.
+              </div>
+
+              <div class="footnote">
+                * M. Surov, L. Freidovich, Sliding Mode Control and Subspace Stabilization Methodology for the Orbital Stabilization of Periodic Trajectories, IFAC 2026.
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Периодическое движение робота Бабочка" data-background-gradient="radial-gradient(#000, #333)">
+          <div class="video-frame">
+            <video src="assets/forth-and-back.mp4" controls autoplay muted loop playsinline class="video"></video>
+            <div class="credit">
+              <a href="https://youtu.be/hx9mxDxHBB0">youtu.be/hx9mxDxHBB0</a>
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Способ стабилизации на основе скользящих режимов">
+          <div class="cols">
+            <div class="regular" style="padding: 0 0;">
+              <figure class="figure">
+                <img class="img" src="assets/closed_loop_trajectory.svg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Проекция траектории на плоскости фазового пространства.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="regular" style="padding: 0 0;">
+              <figure class="figure">
+                <img class="img" src="assets/transverse_transient.svg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Трансверсальные координаты, переменная скольжения, коэффициент при управлении, управление.
+                </figcaption>
+              </figure>
+            </div>
+            <div class="regular">
+              <div class="box advantage">
+                <div style="font-size: 30pt; margin-top: 1pt; margin-left: 3зt; margin-right: 5pt; font-weight: 800; color: #4040A0;"> + </div>
+                <div>
+                  Можно обойтись без решения уравнения Риккати.
+                </div>
+              </div>
+              <div class="box advantage">
+                <div style="font-size: 30pt; margin-top: 6pt; margin-left: 3pt; margin-right: 5pt; font-weight: 800; color: #4040A0;"> + </div>
+                <div>
+                  Метод может быть распространён на системы с $n$ степенями свободы и $n-1$ управлением.
+                </div>
+              </div>
+              <div class="box question">
+                <div style="font-size: 30pt; margin-top: 5pt; margin-left: 3pt; margin-right: 5pt; font-weight: 800; color: #4040A0;"> ? </div>
+                <div>
+                  У нелинейной системы поверхность скольжения не является инвариантной. Как доказать устойчивость?
+                </div>
+              </div>
+              <div class="box disadvantage">
+                <div style="font-size: 30pt; margin-top: 3pt; margin-left: 3pt; margin-right: 5pt; font-weight: 800; color: #4040A0;"> – </div>
+                <div>
+                  Нет большой разницы в качестве отслеживания траектории между LQR и скользящим режимом.
+                </div>
+              </div>
+              <div class="box advantage">
+                <div style="font-size: 30pt; margin-top: 1pt; margin-left: 3pt; margin-right: 5pt; font-weight: 800; color: #4040A0;"> + </div>
+                Регулятор на скользящих режимах может обеспечить большую область устойчивости...
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h1>
+            Асимптотическая стабилизация
+          </h1>
+        </section>
+
+        <section data-title="Динамика отставания от расписания">
+          <div class="cols">
+            <div class="regular">
+              Предложенный закон управления обеспечивает орбитальную асимптотическую устойчивость:
+              \[
+                \mathrm{dist}(x, \mathrm{orb} \, x_\star) \to 0 \quad \text{при} \quad t \to \infty.
+              \]
+              При этом, в теории, отставание от расписания
+              \[
+                h(t, x) := t - \pi(x) \to \mathrm{const}.
+              \]
+              На практике же, в силу наличия неучтённой динамики, $\vert h \vert$ неограниченно растёт. 
+              Решение $x_\star(t)$ не является асимптотически устойчивым. На практике не является даже устойчивым по Ляпунову.
+              <div class="box problem">
+                Можно ли модифицировать закон управления, чтобы обеспечить $h\to0$? 
+              </div>
+            </div>
+            <div class="regular left_sep">
+              В новых переменных $(\tau, \xi)$ физическое время $t$ является динамической переменной. 
+              Эволюция $t$ вдоль решения
+              $\xi = \xi\left(\tau\right)$, $w = w\left(\tau\right)$
+              системы
+              \[
+                \frac{d\xi}{d\tau}=A\left(\tau\right)\xi+B\left(\tau\right)w + r_1\left(\tau, \xi\right)
+              \]
+              определяется как
+              \[
+                t\left(\tau\right) = t_{0} + \int^{\tau}_{\tau_{0}} \! \frac{d\eta}{1+a\left(\eta\right)\xi\!\left(\eta\right)+b\left(\eta\right)w\!\left(\eta\right)+r_2(\dots)}.
+              \]
+              Таким образом, динамика $t$ зависит от поведения переменных $\tau$ и $\xi$.
+              Тогда динамика отставания $h$ запишется как
+              \[
+                \frac{dh}{d\tau} = \frac{d}{d\tau} (t - \tau).
+              \]
+              Получим
+              <p class="math-highlight">
+                \[
+                  \frac{dh}{d\tau}=\frac{1}{1+a\left(\eta\right)\xi\!\left(\eta\right)+b\left(\eta\right)w\!\left(\eta\right)+r_{2}\left(\dots\right)}-1.
+                \]
+              </p>
+            </div>
+            <div class="regular left_sep">
+              Расширенная линеаризованная трансверсальная динамика:
+              <p class="math-highlight">
+                \[\begin{aligned}
+                  \frac{d \xi}{d\tau} &= A(\tau) \xi + B(\tau) w \\[6pt]
+                  \frac{d h}{d\tau} &= A_h(\tau) \xi + B_h(\tau) w 
+                \end{aligned}\]
+              </p>
+              также является линейной периодической системой:
+              $$\begin{aligned}
+                &\, A(\tau) \in \mathbb{R}^{3\times 3}, \quad 
+                B(\tau) \in \mathbb{R}^{3\times 1}, \\
+                &\, A_h(\tau) \in \mathbb{R}^{1\times 3}, \quad 
+                B_h(\tau) \in \mathbb{R}.
+              \end{aligned}$$
+              Цель управления:
+              \[
+                \xi \to 0 \quad \text{и} \quad h \to 0.
+              \]
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Орбитальная стабилизация и синхронизация">
+          <div class="cols">
+            <div class="regular">
+              Стабилизация линейной периодической системы
+              \[\begin{align}
+                \frac{d \xi}{d\tau} &= A(\tau) \xi + B(\tau) w \\
+                \frac{d h}{d\tau} &= A_h(\tau) \xi + B_h(\tau) w. \nonumber
+              \end{align}\]
+              <div class="box remark">
+                <div class="title">
+                  Стратегия 
+                </div>
+                Если робот отстаёт от расписания, $h > 0$, то необходимо двигаться чуть быстрее. 
+                <br>
+                Если робот опережает расписание, $h < 0$, то необходимо двигаться чуть медленнее. 
+                <br>
+                Не важно на сколько велико $h$ изначально, робот с течением времени синхронизируется с расписанием.
+              </div>
+            </div>
+
+            <div class="regular left_sep">
+              <div class="title">
+                Алгоритм управления<sup>*</sup>
+              </div>
+              <ol>
+                <li>
+                  Представим управление в виде
+                  \[
+                    w(\tau,\xi,h) = w_\mathrm{stab}(\tau,\xi) + w_\mathrm{sync}(\tau,\xi,h),
+                  \]
+                  где
+                  <table style="margin-left: 0;">
+                    <tbody>
+                      <tr>
+                        <td style="border: none">$w_\mathrm{stab}$</td>
+                        <td style="border: none">слагаемое для орбитальной стабилизации</td>
+                      </tr>
+                      <tr>
+                        <td style="border: none">$w_\mathrm{sync}$</td>
+                        <td style="border: none">слагаемое для синхронизации</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </li>
+                <li>
+                  Стабилизирующее орбиту слагаемое
+                  \[
+                    w_\mathrm{stab}(\tau,\xi) = K(\tau) \xi
+                  \]
+                  находим как решение LQR для подсистемы
+                  \[
+                    \frac{d\xi}{d\tau} = A(\tau) \xi + B(\tau) w_\mathrm{stab}.
+                  \]
+                  В результате получаем
+                  \[
+                    \frac{d\xi}{d\tau}=\underbrace{\left(A\left(\tau\right)+B\left(\tau\right)K\left(\tau\right)\right)}_{\text{stable}}\xi.
+                  \]
+                </li>
+              </ol>
+
+              <div class="footnote">
+                * M. Surov et. al., Orbital Stabilization and Time Synchronization of Unstable Periodic Motions in Underactuated Robots, ICRA 2026.
+              </div>
+            </div>
+
+            <div class="regular left_sep" style="padding: 0 0;">
+              <ol>
+                <li value="3">
+                  Для расширенной системы
+                  \[\begin{aligned}
+                    \frac{d\xi}{d\tau}&=\left(A\left(\tau\right)+B\left(\tau\right)K\left(\tau\right)\right)\xi+B\left(\tau\right)w_{\mathrm{sync}}\\
+                    \frac{dh}{d\tau}&=\left(A_{h}\!\left(\tau\right)+B_{h}\!\left(\tau\right)K\left(\tau\right)\right)\xi+B_{h}\!\left(\tau\right)w_{\mathrm{sync}}
+                  \end{aligned}\]
+                  определяем управление на скользящем режиме
+                  \[
+                    w_{\mathrm{sync}}\left(\tau,\xi,h\right)=-\frac{k_{s} \, \mathrm{sign}\left(n^{\top}\!\left(\tau\right)\xi+h\right) }{n^{\top}\!\left(\tau\right)B\left(\tau\right)+B_{h}\!\left(\tau\right)}
+                  \]
+                  где параметр $k_s > 0$ и $n(\tau)$ &mdash; периодическое решение ДУ:
+                  \[
+                    \frac{dn}{d\tau}=-\left(A\left(\tau\right)+B\left(\tau\right)K\left(\tau\right)\right)^{\top}n  -\left(A_{h}\!\left(\tau\right)+B_{h}\!\left(\tau\right)K\left(\tau\right)\right)^{\top}.
+                  \]
+                </li>
+                <li>
+                  Результирующее управление
+                  <div class="math-annotated">
+                    <span>
+                      $$ w = $$
+                    </span>
+                    <span class="term">
+                      <span class="math"> $$ \qquad K(\tau) \, \xi \qquad $$ </span>
+                      <span class="label" style="margin-left: -1rem;">стабилиз. слагаемое</span>
+                    </span>
+                    <span>
+                      <span class="math"> $-$ </span>
+                    </span>
+                    <span class="term">
+                      <span class="math"> $$ \frac{k_{s} \, \mathrm{sign}\left(n^{\top}\!\left(\tau\right)\xi+h\right) }{n^{\top}\!\left(\tau\right)B\left(\tau\right)+B_{h}\!\left(\tau\right)} $$</span>
+                      <span class="label" style="margin-top: -0.2rem; margin-left: 0;"> синхрониз. слагаемое<br> ограничено </span>
+                    </span>
+                  </div>
+                  <br>
+                  обеспечивает асимптотическую устойчивость решения $\xi = 0, h = 0$.
+                  <br>
+                  Варьируя параметр $k_s$ 
+                  можно подбирать баланс между скоростью синхронизации и качеством отслеживания орбиты.
+                  При $k_s = 0$ получаем обычную орбитальную стабилизацию. 
+                </li>
+              </ol>
+            </div>
+
+          </div>
+        </section>
+
+        <section data-title="Эспериментальные результаты">
+          <div class="cols">
+            <div class="regular">
+              В законе управления
+              \[
+                w=K\left(\tau\right)\,\xi-\frac{k_{s}\,\mathrm{sign}\left(n^{\top}\!\left(\tau\right)\xi+h\right)}{n^{\top}\!\left(\tau\right)B\left(\tau\right)+B_{h}\!\left(\tau\right)}
+              \]
+              запаздывание стоит в аргументе функции $\mathrm{sign}$.
+              <br>
+              Динамика переменной скольжения
+              \[
+                s := n^{\top}\!\left(\tau\right)\xi+h, \quad \frac{ds}{d\tau} = -k_s \, \mathrm{sign} s.
+              \]
+              При сильном отставании, $h\gg0$, динамика координаты $\xi$:
+              \[
+                \frac{d\xi}{d\tau}=\underbrace{\left(A\left(\tau\right)+B\left(\tau\right)K\left(\tau\right)\right)}_{\text{stable}}\xi
+                  - \underbrace{\frac{k_{s}\,B\left(\tau\right)}{n^{\top}\!\left(\tau\right)B\left(\tau\right)+B_{h}\!\left(\tau\right)}}_{\text{bounded periodic disturbance}},
+              \]
+              значит в процессе синхронизации $\xi$ сходится к периодическому решению, период которого меньше $T$. 
+              Причём, это решение имеет амплитуду порядка $O(k_s)$.
+              <br>
+              Таким образом, $\xi$ ограничено, $s$ сходится к нулю с постоянной скоростью. 
+            </div>
+            <div class="regular" style="padding: 0 0;">
+              <figure class="figure">
+                <img class="img" src="assets/phase_coords_transient.svg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Робот Бабочка: отслеживание заданной траектории.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+        </section>
+
+        <section data-title="Decentralized Synchronization of Six Robots" data-background-gradient="radial-gradient(#000, #333)">
+          <div class="video-frame">
+            <video src="assets/sync-butterfly-presentation.mp4" controls autoplay muted loop playsinline class="video"></video>
+            <div class="credit">
+              <a href="https://youtu.be/hx9mxDxHBB0">youtu.be/hx9mxDxHBB0</a>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h1>
+            Импульсное управление в задаче орбитальной стабилизации
+          </h1>
+        </section>
+
+        <section data-title="From Event-Triggered to Neuromorphic Control: A System-Theoretic Perspective">
+          <div class="cols">
+            <div class="regular" style="flex: 0.6">
+              Импульсное управление используется для стабилизации LTI систем
+              \[
+                \dot x = A x + B u.
+              \]
+              Управление &mdash; сумма импульсов (дельта-функций) постоянной интенсивности $a > 0$:
+              \[
+                u=a\sum_{k}\delta\left(t-t^{0}_{k}\right) - a\sum_{k}\delta\left(t-t^{1}_{k}\right),
+              \]
+              где момент срабатывания импульса $t_k$ вычисляется во время функционрирования СУ 
+              в зависимости от выполнения некоторых условий $\phi_0, \phi_1$:
+              \[
+                t^{i}_{k}=\inf_{t>t_{k-1}}\left\{ t\mid\phi_{i}\left(x\right)\leq0\right\}.
+              \]
+              <div class="box problem">
+                Можно ли стабилизировать орбиту импульсным управлением?
+              </div>
+            </div>
+            <div  style="flex: 1.4">
+              <figure class="figure">
+                <img class="img" src="assets/heemels-ifac.jpg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Maurice Heemels, plenary talk "From Event-Triggered to Neuromorphic Control: A System-Theoretic Perspective" 
+                  at the 23rd IFAC World Congress 2026.
+                  <ul style="font-size: 10pt; list-style: square; line-height: 1.45; margin-left: 2rem; margin-top: 0.5rem;">
+                    <li style="margin-bottom: 0.6em;">
+                      W. Heemels, W. Klip, A. Aksoy, and E. Petri, “Spiking neuromorphic
+                        control for stabilization of linear systems: A greedy lyapunov-based
+                        approach,” European Journal of Control, p. 101567, 2026.
+                    </li>
+                    <li style="margin-bottom: 0.6em;">
+                      E. Petri, K. Scheres, E. Steur, and W. Heemels, “On two-neuron
+                      spiking control for linear time-invariant systems: A hybrid systems
+                      approach,” Nonlinear Analysis: Hybrid Systems, vol. 62, p. 101759,
+                      2026.
+                    </li>
+                    <li style="margin-bottom: 0.6em;">
+                      E. Petri, K. J. Scheres, E. Steur, and W. M. Heemels, “Spiking control
+                      for the stabilization of linear time-invariant systems: An emulationbased
+                      design approach,” in 2025 IEEE 64th Conference on Decision
+                      and Control (CDC). IEEE, 2025, pp. 7–12.
+                    </li>
+                  </ul>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Стабилизация периодической системы импульсным управлением">
+          <div class="cols">
+            <div class="regular">
+              Рассматриваем механическую систему
+              \[
+                M(q) \ddot q + C(q, \dot q) \dot q + G(q) = F u, \quad q \in \mathbb{R}^2, \quad u \in \mathbb{R}
+              \]
+              и её периодическое решение $q = q_\star(t)$, $u = u_\star(t)$.
+              <br>
+              Определяем локальные координаты
+              \[
+                \tau = \pi(q) \in \mathbb{R}, \quad \xi = \beta(q, \dot q) \in \mathbb{R}^3.
+              \]
+              Управление задаём в виде
+              \[\begin{aligned}
+                u(\tau, \xi) &= u_\star(\tau) + w(\tau, \xi), \\
+                w\left(\tau,\xi\right) &= a\sum_{k}\delta\left(\tau-\tau^{0}_{k}\right)-a\sum_{k}\delta\left(\tau-\tau^{1}_{k}\right),
+              \end{aligned}\]
+              где
+              \[\begin{equation}
+                \tau^{i}_{k} = \inf_{\tau>\tau_{k-1}}\left\{ \tau\mid\phi_{i}\left(\tau,\xi\right)\leq0\right\}.
+              \end{equation}\]
+              В этом случае трансверсальная динамика оказывается гибридной
+              \[\begin{align}
+                \frac{d\xi}{d\tau} & =A\left(\tau\right)\xi, \quad \text{при} \quad \tau\notin\left\{ \tau^{0}_{k},\tau^{1}_{k}\right\}, \\
+                \xi\left(\tau^{+}\right) & =\xi\left(\tau\right)+aB\left(\tau\right), \quad \text{при} \quad \tau=\tau^{0}_{k}, \nonumber \\
+                \xi\left(\tau^{+}\right) & =\xi\left(\tau\right)-aB\left(\tau\right), \quad \text{при} \quad \tau=\tau^{1}_{k}. \nonumber
+              \end{align}\]
+              Необходимо определить условия срабатывания $\phi_0(\tau, \xi)$, $\phi_1(\tau, \xi)$.
+            </div>
+            <div class="regular">
+              <div class="box remark">
+                <div class="title">
+                  Жадный алгоритм<sup>*</sup>
+                </div>
+                Определяем квадратичную функцию Ляпунова
+                \[
+                  V(\tau, \xi) = \xi^\top P(\tau) \xi, \quad
+                  P(\tau) \in \mathrm{PD}(2), \quad 
+                  P(\tau + T) = P(\tau).
+                \]
+                Генерируем импульс в том случае, если это приведёт к уменьшению функции Ляпунова:
+                \[
+                  V(\tau^+, \xi^+) \leq V(\tau, \xi).
+                \]
+              </div>
+              <div class="box theorem">
+                <div class="title">
+                  Теорема<sup>**</sup>
+                </div>
+                Пусть $P(\tau)$ &mdash; периодическое стабилизирующее решение уравнения Риккати
+                \[
+                  \frac{d P}{d\tau}=-A^{\top}P-PA+\frac{1}{r}PBB^{\top}P-Q,
+                \]
+                где $Q \in \mathrm{PD}(3),$ $r > 0$.
+                Определим 
+                \[
+                    \phi_{i}\left(\tau,\xi\right) := \left(-1\right)^{i}2a\,\xi^{\top}P\!\left(\tau\right)B\!\left(\tau\right)+a^{2}B^{\top}\!\left(\tau\right)P\!\left(\tau\right)B\!\left(\tau\right).
+                \]
+                Тогда решение $\xi = 0$ системы (1,2) является <em>практически устойчивым</em>.
+              </div>
+              <br>
+              <div class="footnote">
+                * W. Heemels et. al., Spiking neuromorphic control for stabilization of linear systems: A greedy lyapunov-based approach,
+                European Journal of Control, 2026.<br>
+                ** M. Surov, O. Sumenkov, Spiking Neuromorphic Control for Periodic Orbits Stabilization in Underactuated Robots: 
+                  A Greedy Lyapunov-Based Approach, preprint, 2026.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Стабилизация периодической системы импульсным управлением">
+          <div class="cols">
+            <div>
+              <figure class="figure">
+                <img class="img" src="assets/snn_transverse_coordinates.svg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Робот Бабочка: трансверсальные координаты, управление $w$.
+                </figcaption>
+              </figure>
+            </div>
+            <div>
+              <figure class="figure">
+                <img class="img" src="assets/snn_trajectory_tracking.svg"
+                    alt="Orbital stability">
+                <figcaption class="caption">
+                  Робот Бабочка: отслеживание траектории с использованием импульсного управления.
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Decentralized Synchronization of Six Robots" data-background-gradient="radial-gradient(#000, #333)">
+          <div class="video-frame">
+            <video src="assets/snn-feedback.mp4" controls autoplay muted loop playsinline class="video"></video>
+            <div class="credit">
+              <a href="https://youtu.be/hx9mxDxHBB0">youtu.be/hx9mxDxHBB0</a>
+            </div>
+          </div>
+        </section>
+
+        <section data-title="Заключение">
+          <div class="cols">
+            <!-- <div class="regular">
+
+            </div> -->
+            <div class="regular">
+              <div class="title">
+                Публикации по теме
+              </div>
+              <ul style="font-size: 10pt; list-style: square; line-height: 1.45; margin-left: 2rem; margin-top: 0.5rem;">
+                <li style="margin-bottom: 0.6em;">
+                  M. Surov, O. Sumenkov, Spiking Neuromorphic Control for Periodic Orbits Stabilization in Underactuated Robots: 
+                  A Greedy Lyapunov-Based Approach, preprint, 2026.
+                </li>
+                <li style="margin-bottom: 0.6em;">
+                  M. Surov, M. Grigorov, S. Gusev, O. Sumenkov, Orbital Stabilization and Time Synchronization of Unstable Periodic Motions in Underactuated Robots, ICRA 2026.
+                </li>
+                <li style="margin-bottom: 0.6em;">
+                  O. Sumenkov, M. Surov, Lyapunov redesign of perturbed periodic LTV systems with experimental validation, Nonlinear Analysis Hybrid Systems, 2026.
+                </li>
+                <li style="margin-bottom: 0.6em;">
+                  M. Surov, L. Freidovich, Sliding Mode Control and Subspace Stabilization Methodology for the Orbital Stabilization of Periodic Trajectories, IFAC 2026.
+                </li>
+                <li style="margin-bottom: 0.6em;">
+                  M. Surov, Sliding-Mode-Based Control Design for the Butterfly Robot, IEEE Transactions on Control Systems Technology, 2025.
+                </li>
+                <li style="margin-bottom: 0.6em;">
+                  M. Surov, A. Shiriaev, L. Freidovich, S. Gusev and L. Paramonov, Case study in non-prehensile manipulation: planning and orbital stabilization of one-directional rollings for the “Butterfly” robot, 
+                  ICRA 2015.
+                </li>
+                <li style="margin-bottom: 0.6em;">
+                  M. Surov, S. Gusev and L. Freidovich, Constructing Transverse Coordinates for Orbital Stabilization of Periodic Trajectories, ACC 2020.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </div> <!-- slides -->
+		</div> <!-- reveal -->
+
+    <div class="page-number" id="page-number">1 / 1</div>
+
+		<script src="reveal/dist/reveal.js"></script>
+		<script src="reveal/dist/plugin/math.js"></script>
+
+		<script>
+			Reveal.initialize({
+        width: 1280,
+        height: 720,
+        margin: 0.03,
+        minScale: 0.2,
+        maxScale: 2.0,
+				history: true,
+				transition: 'none',
+				mathjax4: {
+					tex: {
+						inlineMath: [['$', '$'], ['\\(', '\\)']],
+						displayMath: [['$$', '$$'], ['\\[', '\\]']],
+					},
+					options: {
+						skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+					},
+					output: {
+						font: 'mathjax-stix2',
+						displayOverflow: 'linebreak',
+						linebreaks: {             // options for when overflow is linebreak
+							inline: true,              // true for browser-based breaking of inline equations
+							width: '100%',             // a fixed size or a percentage of the container width
+							lineleading: 0.1,           // the default lineleading in em units
+							LinebreakVisitor: null     // The LinebreakVisitor to use
+						}
+					}
+				},
+				plugins: [ RevealMath.KaTeX ],
+			});
+
+      function countSections() {
+        // count top-level sections only (not vertical stacks), emulate visible slides count
+        const secs = Array.from(document.querySelectorAll('.reveal .slides > section'));
+        // include vertically nested sections: flatten
+        let count = 0;
+        secs.forEach(s => {
+          const children = s.querySelectorAll('section');
+          if (children.length) {
+            count += children.length;
+          } else {
+            count +=1;
+          }
+        });
+        return count;
+      }
+
+      // Helper to update page number and subtitle
+      function updateStatus() {
+        const indices = Reveal.getIndices();
+        const total = countSections();
+
+        // Compute linear index (1-based): horizontal index plus vertical offset
+        // Reveal offers getTotalSlides() but not in all builds; compute manually
+        const horizontal = indices.h || 0;
+        const vertical = indices.v || 0;
+
+        // Create a simple mapping: iterate all top-level sections and accumulate
+        const tops = Array.from(document.querySelectorAll('.reveal .slides > section'));
+        let linearIndex = 0;
+
+        for(let i=0; i < tops.length; i++){
+          const nested = tops[i].querySelectorAll('section');
+          if(nested.length){
+            if(i < horizontal) linearIndex += nested.length;
+            else if(i === horizontal) linearIndex += (vertical + 1);
+          } else {
+            if(i < horizontal) linearIndex += 1;
+            else if(i === horizontal) linearIndex += 1; // This is okay, but the logic is slightly clunky
+          }
+        }
+
+        if (linearIndex === 0) linearIndex = 1; // fallback
+
+        // Update DOM
+        const badge = document.getElementById('page-number');
+        badge.textContent = linearIndex + ' / ' + total;
+
+        // Update slide subtitle from the slide's h2 or data-title
+        const current = Reveal.getCurrentSlide();
+        let label = '';
+        if(current) {
+          const h2 = current.querySelector('h2');
+          if(current.dataset && current.dataset.title) {
+            label = current.dataset.title;
+          } else if (h2) {
+            label = h2.textContent.trim();
+          }
+        }
+
+        if (label) {
+          document.getElementById('slide-subtitle').textContent = label;
+          document.getElementById('slide-header').style.display = "flex";
+        } else {
+          document.getElementById('slide-subtitle').textContent = '';
+          document.getElementById('slide-header').style.display = "none";
+        }
+      }
+
+      Reveal.on('ready', updateStatus);
+      Reveal.on('slidechanged', updateStatus);
+      Reveal.on('fragmentshown', updateStatus);
+
+		</script>
+	</body>
+</html>
