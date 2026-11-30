@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 
-		<title>Сингулярная редуцированная динамика</title>
+		<title>Управление на скользящих режимах</title>
 
 		<meta
 			name="viewport"
@@ -20,46 +20,42 @@
 
 	<body>
 
-    <div id="slide-header" class="slide-header">
-      <!-- <iframe
-        src="sirius-logo.html?scale=1.1&basecolor=%234040F0&hicolor=%238080FF"
-        width="60pt"
-        height="50pt"
-        frameborder="0"
-        scrolling="no">
-      </iframe> -->
-      <!-- <img style="width: 50px;" src="assets/sirius-logo.svg" alt="sirius-logo"> -->
-      <div class="subtitle" id="slide-subtitle">##</div>
-    </div>
+    <div class="reveal">
 
-    <div style="position: fixed; right: 1rem; top: 0.5rem;">
-      <img style="width: 220px; z-index: 105;" src="assets/sirius-logo-with-text.svg" alt="sirius-logo">
-    </div>
+      <div id="background-elements" style="display: flex;">
 
-    <div class="slide-foot">
-      <div style="display: flex; gap: 1.5rem; align-items: center">
-        <div class="robot">
-          <div class="antenna left"></div>
-          <div class="antenna right"></div>
-          <div class="leg left"></div>
-          <div class="leg right"></div>
-          <div class="arm left"></div>
-          <div class="head"></div>
-          <div class="nose"></div>
-          <div class="eye"></div>
-          <div class="body"></div>
-          <div class="arm right"></div>
+        <div id="slide-header" class="slide-header" style="display: none;">
+          <div id="slide-subtitle" class="subtitle">##</div>
         </div>
-        <div>
-          <div class="title">Скользящие режимы в траекторном управлении</div>
-          <div class="author">
-            М. О. Суров
+
+        <div style="position: absolute; right: 1rem; top: 0.5rem;">
+          <img style="width: 220px; z-index: 105;" src="assets/sirius-logo-with-text.svg" alt="sirius-logo">
+        </div>
+
+        <div class="slide-foot">
+          <div style="display: flex; gap: 1.5rem; align-items: center">
+            <div class="robot">
+              <div class="antenna left"></div>
+              <div class="antenna right"></div>
+              <div class="leg left"></div>
+              <div class="leg right"></div>
+              <div class="arm left"></div>
+              <div class="head"></div>
+              <div class="nose"></div>
+              <div class="eye"></div>
+              <div class="body"></div>
+              <div class="arm right"></div>
+            </div>
+            <div>
+              <div class="title">Скользящие режимы в траекторном управлении</div>
+              <div class="author">
+                М. О. Суров
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="reveal">
       <div class="slides">
 
         <section data-title="">
@@ -1472,20 +1468,20 @@
       </div> <!-- slides -->
 		</div> <!-- reveal -->
 
-    <div class="page-number" id="page-number">1 / 1</div>
-
 		<script src="reveal/dist/reveal.js"></script>
 		<script src="reveal/dist/plugin/math.js"></script>
 
 		<script>
 			Reveal.initialize({
-        width: 1280,
-        height: 720,
+        width: 1600,
+        height: 900,
         margin: 0.03,
         minScale: 0.2,
         maxScale: 2.0,
 				history: true,
 				transition: 'none',
+        slideNumber: 'c/t',  // flattened numbering / total slides, e.g., "1/30"
+        showSlideNumber: 'all',  // or 'print' to show only when printing
 				mathjax4: {
 					tex: {
 						inlineMath: [['$', '$'], ['\\(', '\\)']],
@@ -1506,12 +1502,11 @@
 					}
 				},
 				plugins: [ RevealMath.KaTeX ],
+        pdfMaxPagesPerSlide: 1,
 			});
 
       function countSections() {
-        // count top-level sections only (not vertical stacks), emulate visible slides count
         const secs = Array.from(document.querySelectorAll('.reveal .slides > section'));
-        // include vertically nested sections: flatten
         let count = 0;
         secs.forEach(s => {
           const children = s.querySelectorAll('section');
@@ -1524,51 +1519,27 @@
         return count;
       }
 
-      // Helper to update page number and subtitle
-      function updateStatus() {
+      function getSlideTitle(slide) {
+        if (!slide)
+          return '';
+        return slide.dataset.title || (slide.querySelector('h2')?.textContent.trim()) || '';
+      }
+
+      function updateElements() {
+        if (window.location.search.match(/print-pdf/gi)) {
+          return;
+        }
+
         const indices = Reveal.getIndices();
         const total = countSections();
-
-        // Compute linear index (1-based): horizontal index plus vertical offset
-        // Reveal offers getTotalSlides() but not in all builds; compute manually
         const horizontal = indices.h || 0;
         const vertical = indices.v || 0;
 
-        // Create a simple mapping: iterate all top-level sections and accumulate
-        const tops = Array.from(document.querySelectorAll('.reveal .slides > section'));
-        let linearIndex = 0;
+        const slide = Reveal.getCurrentSlide();
+        const title = getSlideTitle(slide);
 
-        for(let i=0; i < tops.length; i++){
-          const nested = tops[i].querySelectorAll('section');
-          if(nested.length){
-            if(i < horizontal) linearIndex += nested.length;
-            else if(i === horizontal) linearIndex += (vertical + 1);
-          } else {
-            if(i < horizontal) linearIndex += 1;
-            else if(i === horizontal) linearIndex += 1; // This is okay, but the logic is slightly clunky
-          }
-        }
-
-        if (linearIndex === 0) linearIndex = 1; // fallback
-
-        // Update DOM
-        const badge = document.getElementById('page-number');
-        badge.textContent = linearIndex + ' / ' + total;
-
-        // Update slide subtitle from the slide's h2 or data-title
-        const current = Reveal.getCurrentSlide();
-        let label = '';
-        if(current) {
-          const h2 = current.querySelector('h2');
-          if(current.dataset && current.dataset.title) {
-            label = current.dataset.title;
-          } else if (h2) {
-            label = h2.textContent.trim();
-          }
-        }
-
-        if (label) {
-          document.getElementById('slide-subtitle').textContent = label;
+        if (title) {
+          document.getElementById('slide-subtitle').textContent = title;
           document.getElementById('slide-header').style.display = "flex";
         } else {
           document.getElementById('slide-subtitle').textContent = '';
@@ -1576,9 +1547,47 @@
         }
       }
 
-      Reveal.on('ready', updateStatus);
-      Reveal.on('slidechanged', updateStatus);
-      Reveal.on('fragmentshown', updateStatus);
+      function updatePrintMode() {
+        if (!window.location.search.match(/print-pdf/gi)) {
+          return;
+        }
+
+        const pages = document.querySelectorAll('.pdf-page');
+        if (pages.length === 0) {
+          setTimeout(updatePrintMode, 200);
+          return;
+        }
+
+        pages.forEach(page => {
+          const slide = page.querySelector('section');
+          if (!slide) {
+            return;
+          }
+
+          const title = getSlideTitle(slide);
+          const elems = document.getElementById('background-elements');
+          elems.style.display = 'none';
+          page.insertAdjacentHTML('beforeend', elems.outerHTML);
+          const inserted = page.lastElementChild;
+          inserted.style.display = 'flex';
+          const subtitle = inserted.querySelector('#slide-subtitle');
+          const header = inserted.querySelector('#slide-header');
+
+          if (title) {
+            subtitle.textContent = title;
+            header.style.display = "flex";
+          } else {
+            header.style.display = "none";
+          }
+        });
+      }
+
+      Reveal.on('ready', (event) => {
+        updateElements();
+        updatePrintMode();
+      });
+      Reveal.on('slidechanged', updateElements);
+      Reveal.on('fragmentshown', updateElements);
 
 		</script>
 	</body>

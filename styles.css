@@ -4,20 +4,14 @@
   --elements-text-color: #202020F0;
   --title-text-color: #101010F0;
   --header-text-color: #202020F0;
-  --title-font-size: 24pt;
+  --title-font-size: 26pt;
   --header-font-size: 24pt;
   --elements-radius: 0.2rem;
-  --default-font-size: 12pt;
+  --default-font-size: 15pt;
   --increased-font-size: 18pt;
-  --slide-info-font-size: 22pt;
-  --author-font-size: 16pt;
+  --slide-info-font-size: 24pt;
+  --author-font-size: 18pt;
   --font-default: 'Plus Jakarta Sans', 'Inter', system-ui;
-
-  /* font-family: 'Quicksand', 'Nunito', 'Segoe UI', system-ui; */
-  /*--presentation-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;*/
-  /*--presentation-font: 'Quicksand', 'Nunito', 'Segoe UI', system-ui;*/
-  /* --presentation-font: 'Plus Jakarta Sans', 'Inter', system-ui; */
-  /*--presentation-font: 'Source Serif 4', Georgia, 'Times New Roman', serif;*/
 }
 
 html, body {
@@ -64,11 +58,11 @@ html, body {
   padding-left: 0.5rem;   /* space for the arrow */
 }
 
-.slide-header {
+.reveal .slide-header {
   display: flex;
   gap: 5pt;
   align-items: center;
-  position: fixed;
+  position: absolute;
   left: 0.6rem;
   top: 0.6rem;
   background: var(--elements-bg);
@@ -85,10 +79,10 @@ html, body {
   font-family: var(--font-default);
 }
 
-.slide-foot {
+.reveal .slide-foot {
   gap: 5pt;
   align-items: center;
-  position: fixed;
+  position: absolute;
   left: 0.6rem;
   bottom: 0.6rem;
   background: var(--elements-bg);
@@ -105,14 +99,15 @@ html, body {
   font-family: var(--font-default);
 }
 
-.slide-foot .title {
+.reveal .slide-foot .title {
   font-weight: 500;
 }
 
-.slide-foot .author {
+.reveal .slide-foot .author {
   font-weight: 500;
   line-height: 1.2;
   margin-bottom: 10pt;
+  text-align: left;
 }
 
 .reveal .slides .author {
@@ -145,20 +140,19 @@ html, body {
   color: rgba(30, 30, 30, 0.95);
 }
 
-.page-number {
-  position: fixed;
+.reveal .slide-number {
+  position: absolute;
   right: 8rem;
   bottom: 0.6rem;
-  background: var(--elements-bg);
   color: var(--elements-text-color);
-  border-radius: var(--elements-radius);
+  background: var(--elements-bg);
   padding: 6pt 10pt;
-  font-weight: 500;
-  z-index: 102;
-  box-shadow: 1pt 1pt 3pt rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(5pt);
+  border-radius: var(--elements-radius);
   font-size: var(--increased-font-size);
   font-family: var(--font-default);
+  backdrop-filter: blur(5pt);
+  box-shadow: 1pt 1pt 3pt rgba(0, 0, 0, 0.6);
+  font-weight: 500;
 }
 
 .organization-title {
@@ -230,7 +224,6 @@ html, body {
   border-radius: 0.2rem;
   line-height: 1.4;
   text-align: left;
-  font-size: 12pt;
   box-shadow: 1pt 1pt 3pt rgba(0, 0, 0, 0.6);
 }
 
@@ -242,9 +235,18 @@ html, body {
 .reveal .comment {
   border-left: 4pt solid rgba(180, 180, 180, 0.95);   /* accent color on left */
   background: rgba(180, 180, 180, 0.15); /* light transparent background */
-  font-size: 10pt;
+  font-size: calc(0.9 * var(--default-font-size));
   line-height: 1;
   padding: 0.4rem 0.5rem;
+}
+
+.reveal .box .title {
+  font-weight: 600;
+  font-size: calc(1.1 * var(--default-font-size));
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  color: var(--header-text-color);
+  text-decoration: underline;
 }
 
 .reveal .issue {
@@ -282,21 +284,12 @@ html, body {
   margin: 0.3rem 0;
 }
 
-.reveal .box .title {
-  font-weight: 600;
-  font-size: 14pt;
-  margin-top: 0;
-  margin-bottom: 0.5rem;
-  color: var(--header-text-color);
-  text-decoration: underline;
-}
-
 .reveal .footnote {
   border-top: 2pt solid rgba(180, 180, 180, 0.95);   /* accent color on top */
   color: #666;                   /* soft gray */
   text-align: left;              /* align to the right edge */
   margin-top: 1em;               /* some space above */
-  font-size: 10pt;
+  font-size: calc(0.8 * var(--default-font-size));
   font-style: italic;            /* or normal if you prefer */
   line-height: 1.2;
 }
@@ -316,7 +309,7 @@ html, body {
   opacity: 1.0;
   line-height: 1.2;
   text-align: left;
-  font-size: 10pt;
+  font-size: calc(0.8 * var(--default-font-size));
 }
 
 .reveal .video-frame video {
@@ -335,7 +328,7 @@ html, body {
   color: #fff;
   padding: 0.15rem 0.5rem;
   border-radius: 0.25rem;
-  font-size: 0.75rem;
+  font-size: calc(0.7 * var(--default-font-size));
   line-height: 1.2;
 }
 
@@ -389,7 +382,7 @@ html, body {
   opacity: 1.0;
   line-height: 1.2;
   text-align: left;
-  font-size: 10pt;
+  font-size: calc(0.8 * var(--default-font-size));
 }
 
 .reveal .table {
@@ -429,14 +422,6 @@ html, body {
   border-radius: 0.2rem;
 }
 
-.reveal .math-annotated {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5pt;
-  justify-content: center;
-}
-
 .reveal .math-highlight {
   background: linear-gradient(135deg, #0ad2ff30 0%, #0ad2ff40 100%);
   padding: 0.01rem;
@@ -454,6 +439,14 @@ html, body {
   margin: 0.6rem 0;
 }
 
+.reveal .math-annotated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5pt;
+  justify-content: center;
+}
+
 .reveal .term {
   position: relative;
   padding: 0.3rem 0.6rem;
@@ -463,7 +456,7 @@ html, body {
 }
 
 .reveal .term .label {
-  position: fixed;
+  position: absolute;
   line-height: 0.9;
   vertical-align: center;
   text-align: center;
